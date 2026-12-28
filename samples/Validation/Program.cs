@@ -18,10 +18,8 @@ internal static class Program
         DebugOverlay.PerformanceVisible=false;
         DebugOverlay.WriteLine("HYPERCUBE - PACKED ASSETS / DENSE MESH VALIDATION");
         if(!Aram.Initialize(2*1024*1024))throw new InvalidOperationException("ARAM could not reserve the audio region.");
-        string path="";
-        if(Storage.MountDisc()&&File.Exists("dvd:/world.hcp"))path="dvd:/world.hcp";
-        else if(Storage.Mount(StorageDevice.SdSerialPort2)&&File.Exists("sd:/hypercube/world.hcp"))path="sd:/hypercube/world.hcp";
-        if(path=="")throw new IOException("Insert the validation data ISO or copy world.hcp to sd:/hypercube/.");
+        using var content=WorldContent.Mount();
+        string path=content.GetPath("world.hcp");
         // Validate the new native staging checksum API on the actual target.
         using(var check=NativeBuffer.Allocate(9))
         {

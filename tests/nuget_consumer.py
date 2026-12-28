@@ -67,7 +67,7 @@ internal static class Program {
     }
     static int Main() {
         var result=LaunchContent.Mount(new LaunchContentOptions {
-            Fallbacks=new[]{new LaunchContentLocation(MountConfiguration.Disc())},
+            Fallbacks=Hypercube.GameCube.WorldContent.Fallbacks("hypercube"),
             Validate=Validate
         });
         if(!result.Succeeded)return -(int)result.Failure;
