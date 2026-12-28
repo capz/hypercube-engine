@@ -10,8 +10,8 @@ streaming adapters and depends on Core plus a specific published
 DolphinDotNet.GameCube version. The DolphinDotNet MSBuild SDK/compiler is a
 separate application requirement; it is not copied into an engine library nupkg.
 `Directory.Build.props` pins the package dependency version to
-`DolphinDotNet.GameCube` **0.1.0-preview.379.1**. The matching compiler/runtime
-source is **7dc2fd3161e4dcc23c4c956b99972677f81ece48**, also pinned in
+`DolphinDotNet.GameCube` **0.1.0-preview.441.1**. The matching compiler/runtime
+source is **0ec35c712d1b6e499bedc365cc487c9f1b1bd3bc**, also pinned in
 `.sdk-revision` for source validation. Ordered passes retain their native SDK
 backend by default; the portable comparison remains available through
 `HypercubeNativePasses=false`.
@@ -22,7 +22,7 @@ locations and an application identity validator. AnimalTown can use this SDK
 API for its standalone Dolphin Depot app profile. The relocated package consumer
 builds and AOT-bundles a content resolver with a validator and generation-bound
 file access, and checks that the SDK captures launcher arguments before managed
-startup. See the [SDK launch-content contract](https://github.com/capz/DolphinDotNet/blob/9dcc4b6d111b109860be294820d0b14b21b8eced/docs/launch-context.md)
+startup. See the [SDK launch-content contract](https://github.com/capz/DolphinDotNet/blob/0ec35c712d1b6e499bedc365cc487c9f1b1bd3bc/docs/launch-context.md)
 for source selection, ownership and emulator limitations.
 
 Existing native ordered passes, rendering, full-resolution AA and scrolling
@@ -93,3 +93,16 @@ Application consumption:
 
 Use the SDK version pinned by that engine release. Desktop applications need
 only Capz.Hypercube.Core and the normal Microsoft.NET.Sdk.
+
+### Packed world discovery
+
+`WorldContent.Mount()` checks `dvd:/world.hcp` first. If unavailable, it
+checks `hypercube/world.hcp` on SD2SP2, Slot B, GC Loader, FlippyDrive SD,
+Slot A and Wiikey/Wasp Fusion in SDK order. Pass another relative directory
+to change the loose installation folder. Keep the content session alive
+until the world closes.
+
+```csharp
+using var content = WorldContent.Mount();
+using var world = new PackedWorld(content.GetPath("world.hcp"));
+```

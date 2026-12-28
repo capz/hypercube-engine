@@ -30,7 +30,7 @@ The solution builds managed projects by default; the script produces the console
 
 In Dolphin, set the default inserted ISO to `out/assets/world.iso`, then boot `Game.dol`. The ISO is a data disc, not a standalone bootable game. Use DSP **LLE** with Dolphin's distributed free DSP ROMs; the old Dolphin 5.0 HLE implementation does not recognize the current AESND microcode. Set texture cache accuracy to Safe.
 
-On hardware, launch the DOL with `world.hcp` at `sd:/hypercube/world.hcp` on an SD2SP2 adapter. Disc loading is also supported when the data disc is inserted. The code reserves 2 MiB of ARAM for audio before creating the asset cache.
+The validation DOL first checks the disc root for `world.hcp`. It then checks `hypercube/world.hcp` on SD2SP2, Slot B SD Gecko, GC Loader, FlippyDrive SD, Slot A SD Gecko and Wiikey/Wasp Fusion, in order. Physical ODE testing is pending. The code reserves 2 MiB of ARAM for audio before creating the asset cache.
 
 ```sh
 docker build -t hypercube-dolphin -f tools/Dockerfile.dolphin .
