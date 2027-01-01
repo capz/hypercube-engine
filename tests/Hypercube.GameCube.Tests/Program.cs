@@ -14,6 +14,8 @@ if(cache.Mesh!=original||original!.Disposed||counters.GeometryRebuilds!=1)throw 
 Mesh.Fail=false;if(!cache.Commit(vertices,4,indices,6,2,counters)||!original!.Disposed)throw new Exception("Replacement did not retire old mesh");
 if(!cache.Commit(vertices,3,indices,3,2,counters)||Mesh.LastVertices!=3||Mesh.LastIndices!=3)throw new Exception("Count change reused stale topology");
 try{cache.Commit(vertices,3,indices,4,3);throw new Exception("Invalid triangle accepted");}catch(ArgumentOutOfRangeException){}
+if(cache.Commit(vertices,3,indices,3,2)||!cache.Commit(vertices,3,indices,3,3)||counters.GeometryRebuilds!=3)
+    throw new Exception("Counter-free uploads must share revisions without affecting reporting callers");
 var last=cache.Mesh;cache.Dispose();cache.Dispose();if(!last!.Disposed||cache.Mesh!=null||cache.VertexCount!=0)throw new Exception("Dispose");
 try{cache.Commit(vertices,3,indices,3,4);throw new Exception("Disposed cache reused");}catch(ObjectDisposedException){}
 Console.WriteLine("Indexed cache: exact prefixes, revision/count invalidation, allocation-free hits, failed replacement and disposal passed.");

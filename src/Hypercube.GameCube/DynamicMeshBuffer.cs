@@ -13,14 +13,27 @@ public sealed class DynamicMeshBuffer : IDisposable
     public DynamicMesh? Mesh=>Count==0?null:mesh;
     public DynamicMeshBuffer(int maximumVertices)
     {if(maximumVertices<3||maximumVertices%3!=0)throw new ArgumentOutOfRangeException();MaximumVertices=maximumVertices;}
-    public VertexPositionColorTexture[] Reserve(int required,RenderCounters? counters=null)
+    public VertexPositionColorTexture[] Reserve(int required,RenderCounters? counters)
+    {
+        int previous=Capacity;
+        var result=Reserve(required);
+        if(counters!=null&&Capacity!=previous){counters.BufferGrowths++;counters.BufferAllocations++;}
+        return result;
+    }
+    public VertexPositionColorTexture[] Reserve(int required)
     {
         if(disposed)throw new ObjectDisposedException("DynamicMeshBuffer");
         int size=BufferGrowth.Next(Capacity,required,MaximumVertices);
-        if(size!=Capacity){var next=new VertexPositionColorTexture[size];Array.Copy(vertices,next,Count);vertices=next;if(counters!=null){counters.BufferGrowths++;counters.BufferAllocations++;}}
+        if(size!=Capacity){var next=new VertexPositionColorTexture[size];Array.Copy(vertices,next,Count);vertices=next;}
         return vertices;
     }
-    public bool Commit(int count,long contentRevision,RenderCounters? counters=null)
+    public bool Commit(int count,long contentRevision,RenderCounters? counters)
+    {
+        bool changed=Commit(count,contentRevision);
+        if(changed&&counters!=null)counters.GeometryRebuilds++;
+        return changed;
+    }
+    public bool Commit(int count,long contentRevision)
     {
         if(disposed)throw new ObjectDisposedException("DynamicMeshBuffer");
         if(count<0||count>Capacity||count%3!=0)throw new ArgumentOutOfRangeException();
@@ -29,7 +42,7 @@ public sealed class DynamicMeshBuffer : IDisposable
             for(int i=count;i<Capacity;i++)vertices[i]=new VertexPositionColorTexture(Vector3.Zero,Color32.White,Vector2.Zero);
             if(uploadedCapacity!=Capacity){var next=DynamicMesh.Create(vertices);mesh?.Dispose();mesh=next;uploadedCapacity=Capacity;}else mesh!.SetVertices(vertices);
         }
-        Count=count;revision=contentRevision;committed=true;if(counters!=null)counters.GeometryRebuilds++;return true;
+        Count=count;revision=contentRevision;committed=true;return true;
     }
     public void Dispose(){if(disposed)return;mesh?.Dispose();mesh=null;Count=0;disposed=true;}
 }

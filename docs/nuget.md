@@ -10,13 +10,13 @@ streaming adapters and depends on Core plus a specific published
 DolphinDotNet.GameCube version. The DolphinDotNet MSBuild SDK/compiler is a
 separate application requirement; it is not copied into an engine library nupkg.
 `Directory.Build.props` pins the package dependency version to
-`DolphinDotNet.GameCube` **0.3.0**. The matching compiler/runtime
+`DolphinDotNet.GameCube` **0.4.0**. The matching compiler/runtime
 source is **1d1ff97673ed4338f51817b82cd9bf57e4b22fb5**, also pinned in
 `.sdk-revision` for source validation. Ordered passes retain their native SDK
 backend by default; the portable comparison remains available through
 `HypercubeNativePasses=false`.
 
-SDK 0.3.0 requires DNDM v3. Rebuild model packages with the matching
+SDK 0.4.0 requires DNDM v3. Rebuild model packages with the matching
 DolphinDotNet.Assets tool. The native compiler selects modules from reachable
 managed calls. Consumers that also compile custom C can request additional
 modules with `DndNativeFeatures`.
