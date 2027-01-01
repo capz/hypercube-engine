@@ -35,25 +35,47 @@ public sealed class MeshBatch
         m.Blend=source.Blend;m.DepthTest=source.DepthTest;m.DepthWrite=source.DepthWrite;m.Cull=source.Cull;m.Lighting=source.Lighting;m.AlphaCutoff=source.AlphaCutoff;m.TextureCoordinates=source.TextureCoordinates;
         m.Sampler=source.Sampler;m.SecondarySampler=source.SecondarySampler;m.TextureTransform=source.TextureTransform;m.SecondaryTextureTransform=source.SecondaryTextureTransform;
     }
-    public bool TryAdd(int mesh,int material,Vector3 position,Quaternion rotation,Vector3 scale,Color32 tint,RenderCounters? counters=null)
+    public bool TryAdd(int mesh,int material,Vector3 position,Quaternion rotation,Vector3 scale,Color32 tint,RenderCounters? counters)
+    {
+        bool added=TryAdd(mesh,material,position,rotation,scale,tint);
+        if(!added&&counters!=null)counters.BatchOverflows++;
+        return added;
+    }
+    public bool TryAdd(int mesh,int material,Vector3 position,Quaternion rotation,Vector3 scale,Color32 tint)
     {
         if((uint)mesh>=meshCount||(uint)material>=materialCount)throw new ArgumentOutOfRangeException();
         var p=new DrawPose{X=position.X,Y=position.Y,Z=position.Z,Qx=rotation.X,Qy=rotation.Y,Qz=rotation.Z,Qw=rotation.W,Sx=scale.X,Sy=scale.Y,Sz=scale.Z};
-        bool added=queue.TryAdd(mesh,material,tint.Packed,p);if(!added&&counters!=null)counters.BatchOverflows++;return added;
+        return queue.TryAdd(mesh,material,tint.Packed,p);
     }
     public void Clear()=>queue.Clear();
-    public void Flush(Renderer renderer,RenderCounters? counters=null)
+    public void Flush(Renderer renderer)
     {
         queue.Group();
+        try{for(int i=0;i<Count;)i=DrawGroup(renderer,i);}
+        finally{queue.Clear();}
+    }
+    public void Flush(Renderer renderer,RenderCounters? counters)
+    {
+        if(counters==null){Flush(renderer);return;}
+        queue.Group();
         try{for(int i=0;i<Count;){
-            var first=queue.At(i);var m=materials[first.Material];var c=baseColors[first.Material];uint t=first.Tint;
-            m.Color=new Color32((byte)(c.R*(t>>24)/255),(byte)(c.G*((t>>16)&255)/255),(byte)(c.B*((t>>8)&255)/255),(byte)(c.A*(t&255)/255));
-            int used=0;
-            while(i<Count){var e=queue.At(i);if(e.Material!=first.Material||e.Tint!=first.Tint)break;
-                drawMeshes[used]=registered[e.Mesh];var p=e.Pose;poses[used].LocalPosition=new Vector3(p.X,p.Y,p.Z);poses[used].LocalRotation=new Quaternion(p.Qx,p.Qy,p.Qz,p.Qw);poses[used].LocalScale=new Vector3(p.Sx,p.Sy,p.Sz);used++;i++;
-            }
-            renderer.DrawMeshes(drawMeshes,poses,m,0,used);
-            if(counters!=null){counters.SubmittedInstances+=used;counters.BatchCalls++;counters.MaterialGroups++;counters.MaterialTextureSlots+=(m.Texture==null?0:1)+(m.SecondaryTexture==null?0:1);}
+            var m=materials[queue.At(i).Material];
+            int next=DrawGroup(renderer,i);
+            counters.SubmittedInstances+=next-i;
+            counters.BatchCalls++;counters.MaterialGroups++;
+            counters.MaterialTextureSlots+=(m.Texture==null?0:1)+(m.SecondaryTexture==null?0:1);
+            i=next;
         }}finally{queue.Clear();}
+    }
+    private int DrawGroup(Renderer renderer,int i)
+    {
+        var first=queue.At(i);var m=materials[first.Material];var c=baseColors[first.Material];uint t=first.Tint;
+        m.Color=new Color32((byte)(c.R*(t>>24)/255),(byte)(c.G*((t>>16)&255)/255),(byte)(c.B*((t>>8)&255)/255),(byte)(c.A*(t&255)/255));
+        int used=0;
+        while(i<Count){var e=queue.At(i);if(e.Material!=first.Material||e.Tint!=first.Tint)break;
+            drawMeshes[used]=registered[e.Mesh];var p=e.Pose;poses[used].LocalPosition=new Vector3(p.X,p.Y,p.Z);poses[used].LocalRotation=new Quaternion(p.Qx,p.Qy,p.Qz,p.Qw);poses[used].LocalScale=new Vector3(p.Sx,p.Sy,p.Sz);used++;i++;
+        }
+        renderer.DrawMeshes(drawMeshes,poses,m,0,used);
+        return i;
     }
 }

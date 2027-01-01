@@ -11,7 +11,13 @@ public sealed class IndexedMeshCache : IDisposable
     public Mesh? Mesh=>mesh;
     public int VertexCount {get;private set;}
     public int IndexCount {get;private set;}
-    public bool Commit(VertexPositionNormalColorTexture[] vertices,int vertexCount,ushort[] indices,int indexCount,long contentRevision,RenderCounters? counters=null)
+    public bool Commit(VertexPositionNormalColorTexture[] vertices,int vertexCount,ushort[] indices,int indexCount,long contentRevision,RenderCounters? counters)
+    {
+        bool changed=Commit(vertices,vertexCount,indices,indexCount,contentRevision);
+        if(changed&&counters!=null)counters.GeometryRebuilds++;
+        return changed;
+    }
+    public bool Commit(VertexPositionNormalColorTexture[] vertices,int vertexCount,ushort[] indices,int indexCount,long contentRevision)
     {
         if(disposed)throw new ObjectDisposedException(nameof(IndexedMeshCache));
         if(vertices==null||indices==null)throw new ArgumentNullException();
@@ -23,7 +29,6 @@ public sealed class IndexedMeshCache : IDisposable
         // Keep the old mesh and revision intact if validation/allocation fails.
         var previous=mesh;mesh=next;VertexCount=vertexCount;IndexCount=indexCount;
         revision=contentRevision;committed=true;previous?.Dispose();
-        if(counters!=null)counters.GeometryRebuilds++;
         return true;
     }
     public void Dispose()
