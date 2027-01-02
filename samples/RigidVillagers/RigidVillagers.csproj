@@ -1,0 +1,16 @@
+<Project>
+  <Import Project="../../Directory.Build.props" />
+  <PropertyGroup><ImportDirectoryBuildProps>false</ImportDirectoryBuildProps></PropertyGroup>
+  <Import Project="$(DolphinDotNetRoot)/sdk/DolphinDotNet.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants Condition="'$(RigidControl)' == 'true'">$(DefineConstants);RIGID_CONTROL</DefineConstants>
+    <DefineConstants Condition="'$(FreezePose)' == 'true'">$(DefineConstants);FREEZE_POSE</DefineConstants>
+    <DefineConstants Condition="'$(VerifyRigid)' == 'true'">$(DefineConstants);VERIFY_RIGID</DefineConstants>
+    <DefineConstants Condition="'$(RigidPackages)' != ''">$(DefineConstants);EMBED_RIGS</DefineConstants>
+    <DndManagedHeapBytes>2097152</DndManagedHeapBytes>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RigidPackages)' != ''"><Compile Include="$(RigidPackages)" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/Hypercube.GameCube/Hypercube.GameCube.csproj" /></ItemGroup>
+  <Import Project="$(DolphinDotNetRoot)/sdk/DolphinDotNet.Sdk/Sdk/Sdk.targets" />
+</Project>

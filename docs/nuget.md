@@ -10,13 +10,13 @@ streaming adapters and depends on Core plus a specific published
 DolphinDotNet.GameCube version. The DolphinDotNet MSBuild SDK/compiler is a
 separate application requirement; it is not copied into an engine library nupkg.
 `Directory.Build.props` pins the package dependency version to
-`DolphinDotNet.GameCube` **0.6.0**. The matching compiler/runtime
-source is **b4fc187b431cbe56cfc662d2fe9c93e6ab59fb27**, also pinned in
+`DolphinDotNet.GameCube` **0.7.0**. The matching compiler/runtime
+source is **77a5dbaac31c72afba713dab90e73a5acaae56ec**, also pinned in
 `.sdk-revision` for source validation. Ordered passes retain their native SDK
 backend by default; the portable comparison remains available through
 `HypercubeNativePasses=false`.
 
-SDK 0.6.0 requires DNDM v3. Rebuild model packages with the matching
+SDK 0.7.0 requires DNDM v3. Rebuild model packages with the matching
 DolphinDotNet.Assets tool. The native compiler selects modules from reachable
 managed calls. Consumers that also compile custom C can request additional
 modules with `DndNativeFeatures`.
@@ -35,7 +35,7 @@ fixture enables `DndSampleControls` so you can read `SCENE UNLOADED` and
 For a module game, deploy the DOL and matching `modules/` directory together.
 Bind the selected content mount for the lifetime of the game loop and
 release graphics resources before disposing the owner. See the
-[SDK module guide](https://github.com/capz/DolphinDotNet/blob/b4fc187b431cbe56cfc662d2fe9c93e6ab59fb27/docs/gamecube-rel-modules.md).
+[SDK module guide](https://github.com/capz/DolphinDotNet/blob/77a5dbaac31c72afba713dab90e73a5acaae56ec/docs/gamecube-rel-modules.md).
 
 ### Other SDK capabilities
 
@@ -45,7 +45,7 @@ locations and an application identity validator. AnimalTown can use this SDK
 API for its standalone Dolphin Depot app profile. The relocated package consumer
 builds and AOT-bundles a content resolver with a validator and generation-bound
 file access, and checks that the SDK captures launcher arguments before managed
-startup. See the [SDK launch-content contract](https://github.com/capz/DolphinDotNet/blob/b4fc187b431cbe56cfc662d2fe9c93e6ab59fb27/docs/launch-context.md)
+startup. See the [SDK launch-content contract](https://github.com/capz/DolphinDotNet/blob/77a5dbaac31c72afba713dab90e73a5acaae56ec/docs/launch-context.md)
 for source selection, ownership and emulator limitations.
 
 Existing native ordered passes, rendering, full-resolution AA and scrolling

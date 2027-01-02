@@ -99,6 +99,18 @@ var renderer=new Renderer();var device=GraphicsDevice.Default;device.BeginFrame(
         run('dotnet',str(compiler),'--bundle',str(ordered/'bin/Release/net8.0/Ordered.dll'),str(work/'native-ordered'))
         if 'dnd_mesh_draw_passes(' not in (work/'native-ordered/source/generated_program.c').read_text():
             raise AssertionError('Published engine did not select SDK native ordered passes')
+        # A standalone consumer should get both palette entry points from
+        # the distributed runtime and compiler without a source reference.
+        rigid = work / 'Rigid'
+        rigid.mkdir()
+        (rigid / 'Rigid.csproj').write_text((app / 'GameCube.csproj').read_text())
+        shutil.copy2(ROOT / 'samples/RigidVillagers/Program.cs', rigid / 'Program.cs')
+        run('dotnet', 'build', str(rigid), '-c', 'Release', '-p:DndBuildNative=false', '-warnaserror:NU1608')
+        run('dotnet', str(compiler), '--bundle', str(rigid / 'bin/Release/net8.0/Rigid.dll'), str(work / 'native-rigid'))
+        rigid_source = (work / 'native-rigid/source/generated_program.c').read_text()
+        for api in ('dnd_model_prepare_rigid_skin(', 'dnd_model_draw_rigid_models('):
+            if api not in rigid_source:
+                raise AssertionError('Missing rigid model AOT call ' + api)
         # Companion to AnimalTown #47: the engine's exact transitive SDK
         # dependency must expose independent alpha and two-reference cutouts.
         water=work/'Water';water.mkdir()
@@ -119,7 +131,7 @@ var renderer=new Renderer();var device=GraphicsDevice.Default;device.BeginFrame(
         if 'BufferGrowth_Next' not in (bundle / 'rel/scene.c').read_text():
             raise AssertionError('Scene module did not import the Hypercube buffer helper')
         if args.native:
-            for project in (app, launch, water, scene):
+            for project in (app, launch, water, scene, rigid):
                 # Leave the scene result visible in Dolphin until START.
                 options = ['-p:DndSampleControls=true'] if project == scene else []
                 run('dotnet', 'build', str(project), '-c', 'Release', '-p:DndBuildBackend=Docker', *options)

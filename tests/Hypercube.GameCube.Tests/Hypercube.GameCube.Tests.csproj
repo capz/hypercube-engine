@@ -2,6 +2,8 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Hypercube.Core/Hypercube.Core.csproj" />
     <Compile Include="../../src/Hypercube.GameCube/IndexedMeshCache.cs" Link="IndexedMeshCache.cs" />
+    <Compile Include="../../src/Hypercube.GameCube/RigidModel.cs" Link="RigidModel.cs" />
+    <Compile Include="../../src/Hypercube.GameCube/RigidModelBatch.cs" Link="RigidModelBatch.cs" />
     <Compile Include="../../src/Hypercube.GameCube/AramCache.cs" Link="AramCache.cs" />
     <Compile Include="../../src/Hypercube.GameCube/PackedWorld.cs" Link="PackedWorld.cs" />
     <Compile Include="../../src/Hypercube.GameCube/TexturePool.cs" Link="TexturePool.cs" />
