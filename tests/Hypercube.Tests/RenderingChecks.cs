@@ -12,6 +12,21 @@ internal static class RenderingChecks
         Check(!q.TryAdd(5,0,0,pose)&&q.Count==4,"overflow does not corrupt queue");Reject(()=>q.At(0));q.Group();
         Check(q.At(0).Mesh==1&&q.At(0).Pose.X==12&&q.At(1).Mesh==3&&q.At(2).Mesh==2&&q.At(3).Mesh==4,"stable material/tint grouping and pose snapshots");
         q.Clear();Reject(()=>q.At(0));Check(q.TryAdd(7,0,0,pose),"reuse after clear");q.Group();Check(q.At(0).Mesh==7,"no stale grouped entries");
+        var props=new OpaqueDrawQueue(32);
+        for(int i=0;i<32;i++){
+            pose.X=i;
+            Check(props.TryAdd(i==1||i==15?9:7,0,0xffffffff,pose),"submit interleaved props");
+        }
+        props.Group(true);
+        int rock=0;
+        for(int i=0;i<32;i++){
+            if(i==1||i==15)continue;
+            var item=props.At(rock++);
+            Check(item.Mesh==7&&item.Pose.X==i,"thirty adjacent rocks retain their transforms");
+        }
+        Check(props.At(30).Pose.X==1&&props.At(31).Pose.X==15,"stable second mesh");
+        props.Group();
+        Check(props.At(1).Mesh==9&&props.At(15).Mesh==9,"ordinary grouping preserves input order");
         for(int max=3;max<=300;max+=3)for(int current=0;current<=max;current+=3)for(int required=0;required<=max;required++){
             int n=BufferGrowth.Next(current,required,max);Check(n>=current&&n>=required&&n<=max&&n%3==0,"growth bounded/aligned and preserves capacity");
         }

@@ -33,12 +33,30 @@ public sealed class OpaqueDrawQueue
         grouped=false;entries[Count++]=new DrawInstance{Mesh=mesh,Material=material,Tint=tint,Pose=pose};return true;
     }
     private static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);
-    public void Group()
+    public void Group()=>Group(false);
+    public void Group(bool byMesh)
     {
         for(int i=0;i<Count;i++)selected[i]=false;
         grouped=true;int at=0;
-        for(int i=0;i<Count;i++)if(!selected[i])for(int j=i;j<Count;j++)
-            if(!selected[j]&&entries[j].Material==entries[i].Material&&entries[j].Tint==entries[i].Tint){order[at++]=j;selected[j]=true;}
+        for(int i=0;i<Count;i++){
+            if(selected[i])continue;
+            int first=at;
+            for(int j=i;j<Count;j++)
+                if(!selected[j]&&entries[j].Material==entries[i].Material&&entries[j].Tint==entries[i].Tint){order[at++]=j;selected[j]=true;}
+            if(byMesh)GroupMeshes(first,at);
+        }
+    }
+    // Insert after the last occurrence, preserving first-use order and pose order.
+    // The opaque queue is small and reuses the already allocated order array.
+    private void GroupMeshes(int first,int end)
+    {
+        for(int i=first+1;i<end;i++){
+            int next=order[i],last=i-1;
+            while(last>=first&&entries[order[last]].Mesh!=entries[next].Mesh)last--;
+            if(last<first||last==i-1)continue;
+            for(int j=i;j>last+1;j--)order[j]=order[j-1];
+            order[last+1]=next;
+        }
     }
     public DrawInstance At(int groupedIndex)
     {if(!grouped)throw new InvalidOperationException("Group before reading");if((uint)groupedIndex>=Count)throw new ArgumentOutOfRangeException();return entries[order[groupedIndex]];}
