@@ -8,13 +8,13 @@ buffer of transformed positions and normals.
 
 ## Authoring
 
-Export the rigid levels as separate DNDM v3 packages from TexelDolphin.
+Export the rigid levels as separate DNDM v3 packages from Texel GX.
 Each vertex must have exactly one joint with full weight. Check elbow, hip
 and knee bends in motion. A triangle spanning multiple joints can stretch.
 Use matching clip names across levels and compatible tint slots. Keep joint
 and object scales uniform for consistent lighting.
 
-| Level | TexelDolphin joints | Maximum compatible actors per opaque GX primitive |
+| Level | Texel GX joints | Maximum compatible actors per opaque GX primitive |
 | --- | --- | ---: |
 | Near | Torso, Head, LeftArm, LeftForeArm, RightArm, RightForeArm, LeftUpLeg, LeftLeg, RightUpLeg, RightLeg | 1 |
 | Medium | Torso, LeftArm, RightArm, LeftUpLeg, RightUpLeg | 2 |
@@ -24,6 +24,15 @@ Each level has its own geometry budget. Cutting bones alone preserves the
 triangle count. Simplify the distant mesh too, especially when using the
 ten-copy list. The runtime works with other joint names. Socket indices
 are local to each package.
+
+The table shows the default mapping. For custom exports, pass the ordered
+joint counts from Texel GX and one distance between each pair of levels.
+For example, use `new RigidLodPolicy(new[]{10,8,5,3,1}, new[]{5f,10f,15f,20f}, 0.5f)`
+with `new RigidLodSet(models, policy)`. Counts must decrease strictly and fit
+the ten GX matrix slots. One to five levels are supported. A single level
+uses an empty distance array. Texture resolution is baked into each file.
+The maximum number of compatible actors per primitive is ten divided by
+the joint count, rounded down. Use `CopiesPerPalette` for the prepared limit.
 
 ## Prepare and submit
 
@@ -128,8 +137,9 @@ model and offsets the actors' starting phase, speed and facing. Press B to
 exit. No character data is included in this repository.
 
 Follow the [source build instructions](../README.md#build). For an SD2SP2
-build, put `actor_GX10.dndmodel`, `actor_GX5.dndmodel` and
-`actor_GX1.dndmodel` in the card root. Then run
+build, name the three files exported by Texel GX (LOD 0, 1 and 2, respectively)
+`actor_GX10.dndmodel`, `actor_GX5.dndmodel` and
+`actor_GX1.dndmodel` and put them in the card root. Then run
 
 ```sh
 dotnet build samples/RigidVillagers -c Release -p:DndBuildNative=true
@@ -140,7 +150,7 @@ The script finds the sibling files by suffix. Rerun it after re-exporting.
 The extra package bytes are part of this test DOL. The SD build avoids them.
 
 ```sh
-python3 samples/RigidVillagers/embed.py /path/to/actor_GX10.dndmodel
+python3 samples/RigidVillagers/embed.py /path/to/actor_LOD0.dndmodel
 dotnet build samples/RigidVillagers -c Release -p:DndBuildNative=true \
   -p:RigidPackages=obj/RigPackages.g.cs
 ```

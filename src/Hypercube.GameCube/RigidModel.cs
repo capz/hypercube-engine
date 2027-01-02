@@ -17,8 +17,8 @@ public sealed class RigidModel
         if(model==null)throw new ArgumentNullException(nameof(model));
         if(commandBudgetBytes<=0)throw new ArgumentOutOfRangeException(nameof(commandBudgetBytes));
         int joints=model.PrepareRigidSkin(commandBudgetBytes);
-        if(joints!=1&&joints!=5&&joints!=10)
-            throw new InvalidOperationException("A fresh resident rigid model with 1, 5 or 10 joints and sufficient command storage is required.");
+        if(joints<1||joints>10)
+            throw new InvalidOperationException("A fresh resident rigid model with 1 to 10 joints and sufficient command storage is required.");
         Model=model;
         Joints=joints;
         CopiesPerPalette=model.RigidSkinCopies;
@@ -26,29 +26,32 @@ public sealed class RigidModel
     }
 }
 
-/// <summary>Optional shared set for a character with three authored packages.
-/// A game streaming individual levels can use RigidLodPolicy directly.</summary>
+/// <summary>Resident levels in increasing distance order. A streaming
+/// game can use RigidLodPolicy directly and load only the selected model.</summary>
 public sealed class RigidLodSet
 {
-    private readonly RigidModel near,medium,far;
+    private readonly RigidModel[] levels;
     private readonly RigidLodPolicy policy;
 
     public RigidLodSet(RigidModel near,RigidModel medium,RigidModel far,RigidLodPolicy policy)
+        :this(new RigidModel[]{near,medium,far},policy) {}
+
+    public RigidLodSet(RigidModel[] models,RigidLodPolicy policy)
     {
-        if(near==null||medium==null||far==null||policy==null)throw new ArgumentNullException();
-        if(near.Joints!=10||medium.Joints!=5||far.Joints!=1)
-            throw new ArgumentException("Expected 10, 5 and 1 joints in order of increasing distance.");
-        this.near=near;
-        this.medium=medium;
-        this.far=far;
+        if(models==null||policy==null)throw new ArgumentNullException();
+        if(models.Length!=policy.Count)throw new ArgumentException("Each level needs one model.");
         this.policy=policy;
+        levels=new RigidModel[policy.Count];
+        for(int i=0;i<levels.Length;i++)
+        {
+            if(models[i]==null||models[i].Joints!=policy.JointsAt(i))
+                throw new ArgumentException("Model joint count does not match the level.");
+            levels[i]=models[i];
+        }
     }
 
     public RigidModel Select(float distance,int previousJoints=0)
-    {
-        int joints=policy.Select(distance,previousJoints);
-        return joints==10?near:joints==5?medium:far;
-    }
+        =>levels[policy.SelectIndex(distance,previousJoints)];
 }
 
 /// <summary>One independent animation clock, tint and SDK pose. Mutate

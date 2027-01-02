@@ -56,7 +56,7 @@ count in both the ordinary and matrix-palette builds.
 
 [Prepare a rigid model](docs/rigid-models.md) to share geometry and GX
 commands across actors with distinct animations, tints and orientations.
-The [16-actor sample](samples/RigidVillagers) accepts TexelDolphin's
+The [16-actor sample](samples/RigidVillagers) accepts Texel GX's
 10-, 5- and 1-joint DNDM v3 exports. It also builds a CPU comparison.
 
 ## Performance experiments

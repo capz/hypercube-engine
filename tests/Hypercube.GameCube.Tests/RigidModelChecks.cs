@@ -45,6 +45,27 @@ internal static class RigidModelChecks
         Reject(()=>new RigidModel(new Model(24,1),4096));
         Reject(()=>new RigidModel(new Model(1,1),0));
 
+        var one=new RigidLodPolicy(new[]{7},new float[0]);
+        Check(one.Select(1000)==7&&one.SelectIndex(0,7)==0,"single level");
+        Reject(()=>new RigidLodPolicy(new int[0],new float[0]));
+        Reject(()=>new RigidLodPolicy(new[]{11},new float[0]));
+        Reject(()=>new RigidLodPolicy(new[]{10,9,8,7,6,5},new float[5]));
+        Reject(()=>new RigidLodPolicy(new[]{10,5,5},new[]{2f,4f}));
+        Reject(()=>new RigidLodPolicy(new[]{2,3},new[]{2f}));
+        Reject(()=>new RigidLodPolicy(new[]{3,1},new float[0]));
+        Reject(()=>new RigidLodPolicy(new[]{3,1},new[]{float.NaN}));
+        var counts=new[]{10,8,5,3,1};
+        var bounds=new[]{5f,10f,15f,20f};
+        var custom=new RigidLodPolicy(counts,bounds,1);
+        var models=new[]{near,new RigidModel(new Model(8,2),4096),mid,new RigidModel(new Model(3,2),4096),far};
+        var chain=new RigidLodSet(models,custom);
+        bounds[0]=50;counts[1]=7;models[1]=near;
+        Check(chain.Select(5).Joints==8&&chain.Select(5,10)==near&&chain.Select(6,10).Joints==8,"copied thresholds");
+        Check(chain.Select(4,8).Joints==8&&chain.Select(3,8)==near&&chain.Select(17).CopiesPerPalette==3,"custom hysteresis");
+        Check(chain.Select(0,1)==near&&chain.Select(100,10)==far,"five level teleports");
+        Reject(()=>new RigidLodSet(models,custom));
+        Reject(()=>new RigidLodSet(models,one));
+
         using(var a=new RigidActor(near,8192))
         using(var b=new RigidActor(near))
         {

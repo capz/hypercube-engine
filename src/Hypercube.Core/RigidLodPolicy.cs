@@ -2,35 +2,68 @@ using System;
 
 namespace Hypercube;
 
-/// <summary>Distance bands for the ten-, five- and one-joint GX rigs.
-/// Keep the previous selection per actor. Distances and hysteresis use the
-/// same world units as the scene.</summary>
+/// <summary>One through five ordered rigid LODs. Keep the previous joint count
+/// per actor. Distances and hysteresis use the same world units as the scene.</summary>
 public sealed class RigidLodPolicy
 {
-    private readonly float nearDistance,farDistance,hysteresis;
+    private readonly int[] joints;
+    private readonly float[] distances;
+    private readonly float hysteresis;
+    public int Count=>joints.Length;
+    public int JointsAt(int index)=>joints[index];
 
     public RigidLodPolicy(float nearDistance,float farDistance,float hysteresis=0)
+        :this(new int[]{10,5,1},new float[]{nearDistance,farDistance},hysteresis) {}
+
+    /// <summary>Supply one boundary between each pair of levels. The policy
+    /// snapshots the arrays so editing a source table cannot change live actors.</summary>
+    public RigidLodPolicy(int[] jointCounts,float[] boundaries,float hysteresis=0)
     {
-        if(!(nearDistance>0&&nearDistance<farDistance&&farDistance<=float.MaxValue))
-            throw new ArgumentOutOfRangeException(nameof(nearDistance));
-        if(!(hysteresis>=0&&hysteresis<nearDistance&&nearDistance+hysteresis<farDistance-hysteresis&&
-             farDistance+hysteresis<=float.MaxValue))
+        if(jointCounts==null||boundaries==null)throw new ArgumentNullException();
+        if(jointCounts.Length<1||jointCounts.Length>5||boundaries.Length!=jointCounts.Length-1)
+            throw new ArgumentException("Expected 1 to 5 levels and one fewer distance boundaries.");
+        if(!(hysteresis>=0&&hysteresis<=float.MaxValue))
             throw new ArgumentOutOfRangeException(nameof(hysteresis));
-        this.nearDistance=nearDistance;
-        this.farDistance=farDistance;
+        joints=new int[jointCounts.Length];
+        distances=new float[boundaries.Length];
         this.hysteresis=hysteresis;
+        int previous=11;
+        for(int i=0;i<joints.Length;i++)
+        {
+            int value=jointCounts[i];
+            if(value<1||value>=previous)
+                throw new ArgumentException("Joint counts must decrease strictly from at most ten.");
+            joints[i]=previous=value;
+        }
+        float end=0;
+        for(int i=0;i<distances.Length;i++)
+        {
+            float at=boundaries[i];
+            if(!(at-hysteresis>end&&at+hysteresis<=float.MaxValue))
+                throw new ArgumentOutOfRangeException(nameof(boundaries));
+            distances[i]=at;
+            end=at+hysteresis;
+        }
     }
 
-    /// <summary>Pass zero for a fresh selection. A teleport can cross both
-    /// thresholds in one call.</summary>
-    public int Select(float distance,int previousJoints=0)
+    /// <summary>Zero starts without hysteresis. An actor can cross any
+    /// number of boundaries in one frame without a series of intermediate loads.</summary>
+    public int SelectIndex(float distance,int previousJoints=0)
     {
         if(!(distance>=0&&distance<=float.MaxValue))throw new ArgumentOutOfRangeException(nameof(distance));
-        if(previousJoints!=0&&previousJoints!=1&&previousJoints!=5&&previousJoints!=10)
-            throw new ArgumentOutOfRangeException(nameof(previousJoints));
-        float band=previousJoints==0?0:hysteresis;
-        if(distance<nearDistance+(previousJoints==10?band:-band))return 10;
-        if(distance<farDistance+(previousJoints==1?-band:band))return 5;
-        return 1;
+        int previous=0;
+        if(previousJoints!=0)
+        {
+            while(previous<Count&&joints[previous]!=previousJoints)previous++;
+            if(previous==Count)throw new ArgumentOutOfRangeException(nameof(previousJoints));
+        }
+        for(int i=0;i<distances.Length;i++)
+        {
+            float shift=previousJoints==0?0:previous<=i?hysteresis:-hysteresis;
+            if(distance<distances[i]+shift)return i;
+        }
+        return Count-1;
     }
+
+    public int Select(float distance,int previousJoints=0)=>joints[SelectIndex(distance,previousJoints)];
 }
