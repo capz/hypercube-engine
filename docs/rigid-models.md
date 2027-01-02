@@ -173,3 +173,13 @@ differ on the 32-bit console. They do not measure frame time.
 For a unique villager, start with a single-copy budget. Add grouped lists
 only for frequently repeated models. Reduce distant triangle counts to
 make the most of the ten-copy case.
+
+### Static cost of the sample
+
+For the same frozen poses and embedded assets, the GameCube link reports
+3,441,284 static bytes for the grouped build and 3,381,348 for the CPU
+build, including a 2 MiB managed heap in both. The 59,936-byte difference
+includes the SDK's 32 KiB sorting table. It holds up to 4,096 mesh entries
+and is shared with ordinary batched model draws. Games already using that
+submission path already pay for the table. Include this static cost when
+planning MEM1 in addition to the native model and actor allocations.
