@@ -8,6 +8,10 @@ prefixes for stable assets and shares terrain vertices without capacity padding.
 [Full-resolution hardware AA](docs/full-resolution-aa.md) replays prepared scenes
 through `FrameRenderer` without a frame-sized recording buffer.
 
+See the [engine inventory and ownership analysis](docs/engine-boundaries.md)
+and [reusable systems in AnimalTown](docs/game-reuse.md) for what belongs
+in the engine, the SDK and the game.
+
 Open **Hypercube.sln** for the engine, runtime adapter, host checks and console validation sample. The existing DolphinDotNet texture stress/comparison samples remain in the SDK repository.
 
 ## Build
