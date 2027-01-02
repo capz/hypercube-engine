@@ -21,6 +21,22 @@ DolphinDotNet.Assets tool. The native compiler selects modules from reachable
 managed calls. Consumers that also compile custom C can request additional
 modules with `DndNativeFeatures`.
 
+### Optional GameCube REL modules
+
+A game can declare a `[RelocatableModule]` and call Hypercube code from
+its exported methods. The compiler keeps Hypercube in the resident DOL and
+places eligible game methods in `modules/<name>.rel`. Games without modules
+keep their existing deployment layout. The [external consumer fixture](../tests/fixtures/sdk_module_consumer.cs)
+uses only the engine package and the SDK. It calls `BufferGrowth.Next` across
+that boundary and reads the loaded module's code and BSS sizes.
+
+For a module game, deploy the DOL and matching `modules/` directory together.
+Bind the selected content mount for the lifetime of the game loop and
+release graphics resources before disposing the owner. See the
+[SDK module guide](https://github.com/capz/DolphinDotNet/blob/b4fc187b431cbe56cfc662d2fe9c93e6ab59fb27/docs/gamecube-rel-modules.md).
+
+### Other SDK capabilities
+
 The SDK provides `Dolphin.IO.LaunchContent` to resolve and mount content from
 the incoming GameCube launch device and directory, with explicit fallback
 locations and an application identity validator. AnimalTown can use this SDK

@@ -13,10 +13,9 @@ dotnet add package Capz.Hypercube.Core --prerelease
 dotnet add package Capz.Hypercube.GameCube --prerelease
 ```
 
-GameCube depends on Core and DolphinDotNet.GameCube. Use a GameCube application
-with `DolphinDotNet.Sdk/0.1.0-preview.376.1` and a matching
-`DolphinDotNet.GameCube` package. These engine packages contain managed libraries
-and PDBs, not the native compiler or a replacement SDK. Build the application with
+GameCube depends on Core and an exact version of `DolphinDotNet.GameCube`.
+Use that same version of `DolphinDotNet.Sdk` for your game. These engine
+packages contain managed libraries and PDBs. Build the application with
 the DolphinDotNet SDK to produce a GameCube DOL. Do not execute graphics adapters
 as a normal desktop .NET application; native graphics calls require the console.
 

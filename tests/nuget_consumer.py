@@ -107,9 +107,22 @@ var renderer=new Renderer();var device=GraphicsDevice.Default;device.BeginFrame(
         run('dotnet','build',str(water),'-c','Release','-p:DndBuildNative=false','-warnaserror:NU1608')
         run('dotnet',str(compiler),'--bundle',str(water/'bin/Release/net8.0/Water.dll'),str(work/'native-water'))
         if not (work/'native-water/source/generated_program.c').is_file():raise AssertionError('No water alpha AOT bundle')
+        # A game using only the engine reference must get the SDK's typed
+        # owner generator and be able to call resident Hypercube code from a REL.
+        scene = work / 'Scene'
+        scene.mkdir()
+        (scene / 'Scene.csproj').write_text((app / 'GameCube.csproj').read_text())
+        shutil.copy2(ROOT / 'tests/fixtures/sdk_module_consumer.cs', scene / 'Program.cs')
+        run('dotnet', 'build', str(scene), '-c', 'Release', '-p:DndBuildNative=false', '-warnaserror:NU1608')
+        bundle = work / 'native-scene'
+        run('dotnet', str(compiler), '--bundle', str(scene / 'bin/Release/net8.0/Scene.dll'), str(bundle))
+        if 'BufferGrowth_Next' not in (bundle / 'rel/scene.c').read_text():
+            raise AssertionError('Scene module did not import the Hypercube buffer helper')
         if args.native:
-            for project in (app,launch,water):
+            for project in (app,launch,water,scene):
                 run('dotnet','build',str(project),'-c','Release','-p:DndBuildBackend=Docker')
                 if not list(project.rglob('*.dol')) or not list(project.rglob('*.elf')):raise AssertionError('No external native executable: '+project.name)
+            if not (scene / 'bin/Release/net8.0/modules/scene.rel').is_file():
+                raise AssertionError('SDK failed to publish the scene REL beside the DOL')
     print('External NuGet restore, dependency closure and consumer checks passed')
 if __name__=='__main__':main()
