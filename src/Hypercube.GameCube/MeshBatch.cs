@@ -12,6 +12,7 @@ public sealed class MeshBatch
     private readonly Color32[] baseColors;
     private readonly Transform[] poses;
     private int meshCount,materialCount;
+    private bool groupByMesh;
     public int Count=>queue.Count;
     public int Capacity=>queue.Capacity;
     public MeshBatch(int capacity,int meshCapacity,int materialCapacity)
@@ -23,6 +24,27 @@ public sealed class MeshBatch
     }
     public int RegisterMesh(Mesh mesh)
     {if(mesh==null)throw new ArgumentNullException();if(meshCount==registered.Length)throw new InvalidOperationException("Mesh registry full");registered[meshCount]=mesh;return meshCount++;}
+    /// <summary>Reserve GX commands for a repeated prop before starting a frame.
+    /// A ten-copy list opts the opaque batch into grouping by mesh inside each
+    /// material/tint group. No changes to transparent or unprepared batches.</summary>
+    public int PrepareInstances(int mesh,int material,int commandBudgetBytes)
+    {
+        if(Count!=0)throw new InvalidOperationException("Flush before preparing instances");
+        if((uint)mesh>=meshCount||(uint)material>=materialCount)throw new ArgumentOutOfRangeException();
+        int copies=PrepareInstances(registered[mesh],materials[material],commandBudgetBytes);
+        if(copies==10)groupByMesh=true;
+        return copies;
+    }
+    /// <summary>Use with existing DrawMeshes arrays. Returns 0 (ordinary), 1
+    /// (display list) or 10 (palette plus single). Mesh owns the command bytes.</summary>
+    public static int PrepareInstances(Mesh mesh,Material material,int commandBudgetBytes)
+    {
+        if(mesh==null||material==null)throw new ArgumentNullException();
+        if(material.Blend!=BlendMode.Opaque||!material.DepthTest||!material.DepthWrite||
+           material.Lighting!=LightingMode.Unlit||material.TextureCoordinates!=TextureCoordinateMode.Uv0)return 0;
+        int sets=material.SecondaryTexture!=null?2:material.Texture!=null?1:0;
+        return mesh.PrepareInstances(sets,commandBudgetBytes);
+    }
     public int RegisterMaterial(Material source)
     {if(materialCount==materials.Length)throw new InvalidOperationException("Material registry full");UpdateMaterial(materialCount,source,true);return materialCount++;}
     public void UpdateMaterial(int id,Material source)=>UpdateMaterial(id,source,false);
@@ -50,14 +72,14 @@ public sealed class MeshBatch
     public void Clear()=>queue.Clear();
     public void Flush(Renderer renderer)
     {
-        queue.Group();
+        queue.Group(groupByMesh&&meshCount>1);
         try{for(int i=0;i<Count;)i=DrawGroup(renderer,i);}
         finally{queue.Clear();}
     }
     public void Flush(Renderer renderer,RenderCounters? counters)
     {
         if(counters==null){Flush(renderer);return;}
-        queue.Group();
+        queue.Group(groupByMesh&&meshCount>1);
         try{for(int i=0;i<Count;){
             var m=materials[queue.At(i).Material];
             int next=DrawGroup(renderer,i);

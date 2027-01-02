@@ -36,6 +36,7 @@ internal static class Program
         int uploads=ground.Commit(vertices,vertices.Length,indices,at,1,counters)?1:0;
         using var marker=Marker();var batch=new MeshBatch(32,1,1);var renderer=new Renderer(device,batch.Capacity);var identity=new Transform();var ui=new Draw2D(device);var data=new int[32];
         int mesh=batch.RegisterMesh(marker),material=batch.RegisterMaterial(new Material{Effect=owner.Effect(effectLease),Cull=CullMode.None});
+        if(batch.PrepareInstances(mesh,material,512)!=10)throw new InvalidOperationException("Marker command budget");
         var frustum=new CameraFrustum(4,10,16,0,0,0,0,1,0,55,4f/3,.1f,80);var camera=new Camera(55,4f/3,.1f,80);camera.LookAt(new Vector3(4,10,16),Vector3.Zero,new Vector3(0,1,0));
         long start=Clock.Timestamp;int frame=0;
         while(true){

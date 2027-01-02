@@ -42,6 +42,12 @@ docker run --rm --init --shm-size=512m --user "$(id -u):$(id -g)" \
 
 The suite cycles automatically through eleven cases. A advances, X changes the dynamic cache budget (192/384/768 KiB; 24/48/96 KiB in the pressure case), Y pauses camera movement, START restarts the suite, R toggles results, B drains work and exits. The yellow actor moves only after destination collision is ready. Coarse visuals remain available while detail loads. The binary strip at the bottom supplies machine-readable measurements.
 
+## Static mesh instances
+
+[Prepare repeated props](docs/static-instances.md) with a per-mesh command
+budget. The [30-rock sample](samples/StaticInstances) checks the GX draw
+count in both the ordinary and matrix-palette builds.
+
 ## Performance experiments
 
 The original eleven cases remain the default. A separate executable compares adaptive fallback demand, coarse-first scheduling, bounded streaming work and compact telemetry rendering against repaired RGBA8 geometry:
