@@ -28,7 +28,9 @@ its exported methods. The compiler keeps Hypercube in the resident DOL and
 places eligible game methods in `modules/<name>.rel`. Games without modules
 keep their existing deployment layout. The [external consumer fixture](../tests/fixtures/sdk_module_consumer.cs)
 uses only the engine package and the SDK. It calls `BufferGrowth.Next` across
-that boundary and reads the loaded module's code and BSS sizes.
+that boundary and reads the loaded module's code and BSS sizes. The native
+fixture enables `DndSampleControls` so you can read `SCENE UNLOADED` and
+`MANAGED MAIN: OK` in Dolphin before pressing START to exit.
 
 For a module game, deploy the DOL and matching `modules/` directory together.
 Bind the selected content mount for the lifetime of the game loop and

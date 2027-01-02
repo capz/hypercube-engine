@@ -119,8 +119,10 @@ var renderer=new Renderer();var device=GraphicsDevice.Default;device.BeginFrame(
         if 'BufferGrowth_Next' not in (bundle / 'rel/scene.c').read_text():
             raise AssertionError('Scene module did not import the Hypercube buffer helper')
         if args.native:
-            for project in (app,launch,water,scene):
-                run('dotnet','build',str(project),'-c','Release','-p:DndBuildBackend=Docker')
+            for project in (app, launch, water, scene):
+                # Leave the scene result visible in Dolphin until START.
+                options = ['-p:DndSampleControls=true'] if project == scene else []
+                run('dotnet', 'build', str(project), '-c', 'Release', '-p:DndBuildBackend=Docker', *options)
                 if not list(project.rglob('*.dol')) or not list(project.rglob('*.elf')):raise AssertionError('No external native executable: '+project.name)
             if not (scene / 'bin/Release/net8.0/modules/scene.rel').is_file():
                 raise AssertionError('SDK failed to publish the scene REL beside the DOL')
