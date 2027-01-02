@@ -52,6 +52,13 @@ The suite cycles automatically through eleven cases. A advances, X changes the d
 budget. The [30-rock sample](samples/StaticInstances) checks the GX draw
 count in both the ordinary and matrix-palette builds.
 
+## Animated model instances
+
+[Prepare a rigid model](docs/rigid-models.md) to share geometry and GX
+commands across actors with distinct animations, tints and orientations.
+The [16-actor sample](samples/RigidVillagers) accepts TexelDolphin's
+10-, 5- and 1-joint DNDM v3 exports. It also builds a CPU comparison.
+
 ## Performance experiments
 
 The original eleven cases remain the default. A separate executable compares adaptive fallback demand, coarse-first scheduling, bounded streaming work and compact telemetry rendering against repaired RGBA8 geometry:

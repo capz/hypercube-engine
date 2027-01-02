@@ -2,6 +2,7 @@ using Hypercube;
 using Hypercube.GameCube;
 using Dolphin.Graphics;
 AramCacheChecks.Run();
+RigidModelChecks.Run();
 var cache=new IndexedMeshCache();var counters=new RenderCounters();
 var vertices=new VertexPositionNormalColorTexture[12];var indices=new ushort[12];
 if(!cache.Commit(vertices,4,indices,6,1,counters)||Mesh.Creates!=1||cache.VertexCount!=4||cache.IndexCount!=6)throw new Exception("Exact prefix upload");

@@ -8,7 +8,7 @@ This is a source inventory of [Hypercube 571d512](https://github.com/capz/hyperc
 
 ## What ships
 
-[eng/pack.py](../eng/pack.py) builds two NuGet libraries. The console package depends on the portable package and [DolphinDotNet.GameCube 0.6.0](https://github.com/capz/DolphinDotNet/tree/b4fc187b431cbe56cfc662d2fe9c93e6ab59fb27). The application selects the matching DolphinDotNet build SDK separately. The AnimalTown revision above records the callers before the package update.
+[eng/pack.py](../eng/pack.py) builds two NuGet libraries. The console package depends on the portable package and [DolphinDotNet.GameCube 0.7.0](https://github.com/capz/DolphinDotNet/tree/0c303170b530e8d0a3a8bcd6a218d14c2539e730). The application selects the matching DolphinDotNet build SDK separately. The AnimalTown revision above records the callers before the package update.
 
 | Package | Public surface | Direct names in AnimalTown |
 | --- | --- | --- |

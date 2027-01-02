@@ -8,6 +8,7 @@ AnimalTown's submodule and application code are not changed by this engine PR.
 | Area | Portable core | GameCube adapter |
 | --- | --- | --- |
 | Opaque submission | `OpaqueDrawQueue`, value `DrawPose` snapshots | `MeshBatch` |
+| [Rigid animation](rigid-models.md) | `RigidLodPolicy` | `RigidModel`, `RigidLodSet`, `RigidActor`, `RigidModelBatch` |
 | Dynamic geometry | `BufferGrowth` | `DynamicMeshBuffer` |
 | Material animation | `MaterialMotion`, periodic `CloudMask` | `ScrollingTextureLayer`, `CloudShadowLayer` |
 | Visibility | configurable, reusable `CameraFrustum` | caller supplies camera-compatible parameters |
